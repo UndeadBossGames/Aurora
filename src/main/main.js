@@ -101,6 +101,8 @@ app.on('second-instance', () => {
   if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
 });
 
+// the equalizer routes media through Web Audio: let it start without an extra click
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 app.whenReady().then(() => {
   // "What's playing on this PC": share the computer's sound (loopback), no picker needed
   try {
