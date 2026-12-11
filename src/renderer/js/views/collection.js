@@ -49,7 +49,7 @@ Views.collection = {
       <div class="ab-left"></div>
       <div class="ab-right">
         <div class="ab-filter"><button class="icon-btn small ab-search" data-icon="search" title="Search in playlist"></button><input placeholder="Search in ${c.type === 'Artist' ? 'artist' : 'playlist'}" /></div>
-        <button class="ab-sort"><span>${{ custom: c.editable ? 'Custom order' : 'Date added', title: 'Title', artist: 'Artist', album: 'Album', added: 'Date added', duration: 'Duration' }[sortKey]}</span><span data-icon="list" data-icon-size="16"></span></button>
+        <button class="ab-sort"><span>${{ custom: c.editable ? 'Custom order' : 'Date added', title: 'Title', artist: 'Artist', album: 'Album', added: 'Date added', duration: 'Duration' }[sortKey]}${FileType.suffix()}</span><span data-icon="list" data-icon-size="16"></span></button>
       </div>
     </div>`);
     const fab = UI.fab(() => App.playCollection(key), Player.playing && isCur());
@@ -89,6 +89,7 @@ Views.collection = {
         { label: 'Album', checked: sortKey === 'album', action: () => set('album') },
         { label: 'Date added', checked: sortKey === 'added', action: () => set('added') },
         { label: 'Duration', checked: sortKey === 'duration', action: () => set('duration') },
+        ...FileType.menu(() => App.render()),
       ], r.right, r.bottom + 4, { alignRight: true, minWidth: 180 });
     };
 
@@ -134,6 +135,7 @@ Views.collection = {
     const drawList = () => {
       listHost.innerHTML = '';
       let shown = filterText ? items.filter((i) => `${i.track.title} ${i.track.artist} ${i.track.album}`.toLowerCase().includes(filterText)) : items;
+      if (FileType.pref() !== 'all') shown = shown.filter((i) => FileType.ok(i.track));
       if (isDl && kindFilter !== 'all') shown = shown.filter((i) => i.track.kind === kindFilter);
       if (isDl && c.items.length && dlView() === 'grid') {
         const grid = html('<div class="media-grid"></div>');
