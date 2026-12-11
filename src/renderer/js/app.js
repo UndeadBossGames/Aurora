@@ -100,6 +100,7 @@ const App = (() => {
     $('#app').style.setProperty('--sidebar-w', (pr.sidebarCollapsed ? 72 : pr.sidebarWidth || 420) + 'px');
     $('#app').style.setProperty('--rp-w', (pr.rpWidth || 420) + 'px');
     $('#app').classList.toggle('lib-collapsed', !!pr.sidebarCollapsed);
+    if (typeof StyleX !== 'undefined') StyleX.afterTheme();
   }
   function lighten(hex) {
     const m = hex.replace('#', '').match(/.{2}/g);
@@ -184,6 +185,8 @@ const App = (() => {
       ['identify', 'identify', 'Identify a song', "What's playing?"],
       ['friends', 'users', 'Friends', a.friends ? `${a.friends} listening now` : 'See what friends play'],
       ['together', 'headphones', 'Listen Together', ListenTogether.inSession ? 'In a session' : 'Same song, same time'],
+      ['sound', 'volHigh', 'Sound', 'Equalizer & effects'],
+      ['wrapped', 'sparkle', 'Wrapped', 'Your listening story'],
       ['store', 'bag', 'Store', 'Themes & effects'],
       ['downloader', 'download', 'Downloader', a.dl ? `${a.dl} downloading` : 'Paste any link'],
       ['discord', 'discord', 'Discord', DiscordConn.opts().enabled ? 'Connected' : 'Show your music'],
@@ -305,6 +308,7 @@ const App = (() => {
         { header: 'View as' },
         { label: 'Compact', checked: State.prefs().libView === 'compact', action: () => { State.setPref('libView', 'compact'); renderLibrary(); } },
         { label: 'List', checked: State.prefs().libView !== 'compact', action: () => { State.setPref('libView', 'list'); renderLibrary(); } },
+        ...FileType.menu(() => renderLibrary()),
       ], r.right, r.bottom + 6, { alignRight: true, minWidth: 190 });
     };
     // resizer
@@ -370,7 +374,7 @@ const App = (() => {
   function renderLibrary(force) {
     const pr = State.prefs();
     // nothing changed: keep what's on screen (rebuilding it made the sidebar blink)
-    const sig = JSON.stringify([pr.libFilter, pr.libSort, pr.libView, typeof libQuery === "undefined" ? "" : libQuery, State.libraryEntries().map((e) => [e.key, e.name, e.sub, e.pinned, typeof e.cover === 'object' ? (e.cover.mosaic || []).join() : e.cover])]);
+    const sig = JSON.stringify([pr.libFilter, pr.fileType, pr.libSort, pr.libView, typeof libQuery === "undefined" ? "" : libQuery, State.libraryEntries().map((e) => [e.key, e.name, e.sub, e.pinned, typeof e.cover === 'object' ? (e.cover.mosaic || []).join() : e.cover])]);
     if (!force && sig === libSig && $('#lib-list').childElementCount) return;
     libSig = sig;
     // chips
@@ -400,9 +404,11 @@ const App = (() => {
       alpha: (a, b) => a.name.localeCompare(b.name),
       creator: (a, b) => a.sub.localeCompare(b.sub) || a.name.localeCompare(b.name),
     };
+    if (FileType.pref() !== 'all') entries = entries.filter((e) => { try { const c = State.collection(e.key); return c && c.items.some((i) => FileType.ok(i.track)); } catch { return true; } });
     entries.sort(sorters[pr.libSort] || sorters.recents);
     entries.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
     $('#lib-sort-label').textContent = { recents: 'Recents', added: 'Recently Added', alpha: 'Alphabetical', creator: 'Creator' }[pr.libSort] || 'Recents';
+    $('#lib-sort-label').textContent += FileType.suffix();
 
     const list = $('#lib-list');
     list.classList.toggle('compact', pr.libView === 'compact');
@@ -441,7 +447,9 @@ const App = (() => {
     const c = State.collection(key);
     if (!c || !c.items.length) return UI.toast('Nothing to play here yet.');
     if (shuffle && !Player.P.shuffle) Player.toggleShuffle();
-    Player.playContext({ key, name: c.name }, c.items.map((i) => i.track.id), Player.P.shuffle ? -1 : 0);
+    const ids = c.items.filter((i) => FileType.ok(i.track)).map((i) => i.track.id);
+    if (!ids.length) return UI.toast('No songs match the file type filter.');
+    Player.playContext({ key, name: c.name }, ids, Player.P.shuffle ? -1 : 0);
   }
 
   function collectionMenu(key, x, y) {
@@ -991,6 +999,10 @@ const App = (() => {
     Updates.init();
     DiscordConn.init();
     Store.init();
+    PcDevice.install();
+    StyleX.install();
+    Sound.install();
+    Wrapped.install();
     Friends.init();
     FriendShare.init(); Account.init();
     ListenTogether.init();
