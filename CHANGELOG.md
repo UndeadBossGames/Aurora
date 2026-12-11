@@ -2,6 +2,14 @@
 
 Every version is a git tag. To get an older build, download its installer from Releases.
 
+## v1.13.0
+- **Sound & Equalizer:** a 10-band equalizer with 25 presets, preamp, balance, mono, a volume limiter and playback speed. Works for songs and videos. Find it in the menu under **Sound**.
+- **File type filter:** when sorting your library or a playlist, show only M4A, MP4 or MP3 files.
+- **Store Looks:** 14 one-click Looks, **My Looks** to save your own, more Style options (cover shape and filters, density, text size, backgrounds, grain, glow and more) and 16 Windows fonts. Accent can follow the album art.
+- **Adapts to your PC:** Aurora checks your Windows version, CPU, memory, screen and battery saver, and pauses heavy effects on lighter setups.
+- **Aurora Wrapped:** your listening story, available any time from the menu and the home screen.
+- Themes exported from Aurora for iPhone can be imported here.
+
 ## v1.12.0
 - **Explicit labels:** songs marked explicit show an **E** next to the artist, in your library and in search.
 - **Explicit first:** when a song exists as both an explicit and a clean version, Aurora downloads the explicit one: in song search, when it swaps a music video for the official song, for Spotify links and for Identify.
